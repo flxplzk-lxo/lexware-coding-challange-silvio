@@ -23,18 +23,6 @@ Zusatzanforderung (technische Perspektive)
 -	Die Implementierung der E-Mail-Benachrichtigungen soll unter Verwendung eines Outbox-Patterns erfolgen, um Zuverlässigkeit und Ausfallsicherheit zu gewährleisten.
 -	Die bestehende Logik für In-App-Benachrichtigungen soll unverändert erhalten bleiben.
 
-
-## User Story #2
-**Als Product Owner** der Beispiel-Applikation
-
-**möchte ich, dass** die Applikation nach längerer Vernachlässigung wieder stabil in den Betrieb geht,
-
-**damit** sie zuverlässig nutzbar ist und wir eine Basis für zukünftige Weiterentwicklungen haben.
-
-Akzeptanzkriterien
-- Liste mit technsichen Schulden die or Go-Live behoben werden sollten 
-- Liste mit technsichen Schulden die uns mittelfristig am Skalieren hindern
-
 # how to run 
 
 - use jdk 1.8! 
