@@ -18,6 +18,8 @@
         "ngMaterial"
     ]);
 
+    const BASE_URL = "http://localhost:8080";
+
     core.service("notificationService", ["$mdToast", "$translate", NotificationService]);
     core.service("authService", ["$http", "$base64", AuthenticationService]);
     core.service("appService", ["$state", "authService", "notificationService", "rx", AppService]);
@@ -127,7 +129,7 @@
             // Try to log in
             var encodedCredentials = encoder.encode(username + ":" + password);
             setAuthorizationHeaders("Basic " + encodedCredentials);
-            return $http.get("./api/users/me");
+            return $http.get(`${BASE_URL}/api/users/me`);
         };
         this.removeAuthorization = function () {
             setAuthorizationHeaders(null);
@@ -143,7 +145,7 @@
         };
 
         this.testAuth = function (success, reject) {
-            $http.get("./api/users/me").then(success, reject);
+            $http.get(`${BASE_URL}/api/users/me`).then(success, reject);
         };
 
         function setAuthorizationHeaders(header) {

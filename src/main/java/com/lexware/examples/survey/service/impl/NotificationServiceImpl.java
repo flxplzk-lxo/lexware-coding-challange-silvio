@@ -1,13 +1,10 @@
 package com.lexware.examples.survey.service.impl;
 
 import com.google.common.collect.Lists;
-import com.lexware.examples.survey.domain.Notification;
-import com.lexware.examples.survey.domain.NotificationType;
-import com.lexware.examples.survey.domain.Participation;
-import com.lexware.examples.survey.domain.Survey;
-import com.lexware.examples.survey.domain.User;
+import com.lexware.examples.survey.domain.*;
 import com.lexware.examples.survey.exception.PermissionDeniedException;
 import com.lexware.examples.survey.exception.ResourceNotFoundException;
+import com.lexware.examples.survey.persistence.EmailRepository;
 import com.lexware.examples.survey.persistence.NotificationRepository;
 import com.lexware.examples.survey.persistence.ParticipationRepository;
 import com.lexware.examples.survey.persistence.specification.NotificationSpecifications;
@@ -22,11 +19,14 @@ import static com.lexware.examples.survey.persistence.specification.Participatio
 public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final ParticipationRepository participationRepository;
+    private final EmailRepository emailRepository;
 
     public NotificationServiceImpl(final NotificationRepository notificationRepository,
+                                   final EmailRepository emailRepository,
                                    final ParticipationRepository participationRepository) {
         this.notificationRepository = notificationRepository;
         this.participationRepository = participationRepository;
+        this.emailRepository = emailRepository;
     }
 
     /**
@@ -46,9 +46,22 @@ public class NotificationServiceImpl implements NotificationService {
                                                 final Survey targetSurvey) {
         final List<Participation> participationsOfSurvey = participationRepository.findAll(bySurvey(targetSurvey));
         final List<Notification> notifications = Lists.newArrayList();
-        participationsOfSurvey.forEach(participation ->
-                notifications.add(new Notification(participation.getUser(), targetSurvey, type))
+        final List<EmailOutbox> emails = Lists.newArrayList();
+        participationsOfSurvey.forEach(participation -> {
+                    notifications.add(new Notification(participation.getUser(), targetSurvey, type));
+
+                    if (type == NotificationType.EVENT_PLANNED) {
+                        emails.add(new EmailOutbox(
+                                targetSurvey.getId(),
+                                participation.getUser().getUsername(),
+                                "Neue Veranstaltung verfügbar",
+                                String.format("Die Veranstaltung %s wurde geplant.", targetSurvey.getTitle())
+                        ));
+                    }
+
+                }
         );
+        emailRepository.saveAll(emails);
         notificationRepository.saveAll(notifications);
     }
 
