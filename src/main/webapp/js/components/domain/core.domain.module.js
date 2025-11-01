@@ -22,6 +22,8 @@
         "ngResource"
     ]);
 
+    const BASE_URL = "http://localhost:8080";
+
     domain.factory("UserResource", ["$resource", UserServiceFactory]);
     domain.factory("SurveyResource", ["$resource", SurveyResourceFactory]);
     domain.factory("ParticipationResource", ["$resource", ParticipationResourceFactory]);
@@ -32,14 +34,14 @@
     // ########################## FACTORY FUNCTIONS #####################################
 
     function UserServiceFactory($resource) {
-        var resource = $resource("./api/users");
+        var resource = $resource(`${BASE_URL}/api/users`);
         angular.extend(resource.prototype, user);
         return resource;
     }
 
     function SurveyResourceFactory($resource) {
         var resource = $resource(
-            "./api/surveys/:survey",
+            `${BASE_URL}/api/surveys/:survey`,
             {survey: "@survey"},
             {
                 query: requestWithResponseTransformation("GET", true, transformSurveys, $resource),
@@ -53,7 +55,7 @@
 
     function ParticipationResourceFactory($resource) {
         var resource = $resource(
-            "./api/surveys/:survey/participations/:participation",
+            `${BASE_URL}/api/surveys/:survey/participations/:participation`,
             {survey: "@survey", participation: "@participation"},
             {
                 query: requestWithResponseTransformation("GET", true, transformParticipations, $resource),
@@ -68,7 +70,7 @@
 
     function OptionResourceFactory($resource) {
         var resource = $resource(
-            "./api/surveys/:survey/options",
+            `${BASE_URL}/api/surveys/:survey/options`,
             {survey: "@survey"},
             {
                 query: requestWithResponseTransformation("GET", true, transformOptions, $resource),
@@ -80,13 +82,13 @@
     }
 
     function NotificationResourceFactory($resource) {
-        var resource = $resource("./api/users/me/notifications/:notification", {notification: "@notification"});
+        var resource = $resource(`${BASE_URL}/api/users/me/notifications/:notification`, {notification: "@notification"});
         angular.extend(resource.prototype, notification);
         return resource
     }
 
     function EventResourceFactory($resource) {
-        var resource = $resource("./api/users/me/events/:event", {event: "@event"});
+        var resource = $resource(`${BASE_URL}/api/users/me/events/:event`, {event: "@event"});
         angular.extend(resource.prototype, event);
         return resource
     }

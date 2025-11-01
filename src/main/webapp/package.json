@@ -16,5 +16,11 @@
     "angular-ui-router": "^1.0.20",
     "material-icons": "^0.2.3",
     "rx-angular": "^0.0.14"
+  },
+  "scripts": {
+    "start": "serve -d . -p 5000"
+  },
+  "devDependencies": {
+    "serve": "^14.2.5"
   }
 }

@@ -4,6 +4,7 @@ import com.lexware.examples.survey.controller.UserController;
 import com.lexware.examples.survey.security.SurveyBasicAuthenticationEntryPoint;
 import com.lexware.examples.survey.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -12,6 +13,12 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Spring SecurityConfiguration
@@ -49,6 +56,8 @@ public class HttpSecurityConfiguration extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
+                .cors()
+                .and()
                 // using custom Entrypoint for disabling browser credentials dialog
                 .httpBasic()
                 .authenticationEntryPoint(basicAuthenticationEntryPoint())
@@ -64,5 +73,23 @@ public class HttpSecurityConfiguration extends WebSecurityConfigurerAdapter {
                 // setting custom user details service
                 .and().userDetailsService(userService)
                 .csrf().disable();
+    }
+
+    @Bean
+    public CorsFilter corsFilter() {
+        List<String> allowedOrigins = new ArrayList<>();
+        allowedOrigins.add("http://localhost:5000");
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.setAllowedOrigins(allowedOrigins);
+        config.addAllowedMethod("GET");
+        config.addAllowedMethod("POST");
+        config.addAllowedMethod("PUT");
+        config.addAllowedMethod("DELETE");
+        config.addAllowedMethod("OPTIONS");
+        config.addAllowedHeader("*");
+        source.registerCorsConfiguration("/**", config);
+        return new CorsFilter(source);
     }
 }
